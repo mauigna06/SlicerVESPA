@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<executable>
+
+  <category>Vespa</category>
+  <title>VespaBooleanOperation</title>
+  <description>CGAL Vespa binding for 3D Slicer</description>
+  <version>0.1</version>
+  <documentation-url></documentation-url>
+  <license>LGPL</license>
+  <contributor>Kitware SAS</contributor>
+  <acknowledgements>Kitware SAS</acknowledgements>
+
+  <parameters>
+    <label>Boolean operation</label>
+    <description>Input/output parameters</description>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>input</channel>
+      <longflag>firstPoly</longflag>
+      <label>First operand</label>
+      <description>First operand of the boolean operation</description>
+    </geometry>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>input</channel>
+      <longflag>secondPoly</longflag>
+      <label>Second operand</label>
+      <description>Second operand of the boolean operation</description>
+    </geometry>
+
+    <string-enumeration>
+      <longflag>operation</longflag>
+      <label>Boolean operation</label>
+      <description>Boolean operation: difference, intersection or union</description>
+      <default>difference</default>
+      <element>difference</element>
+      <element>intersection</element>
+      <element>union</element>
+    </string-enumeration>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>output</channel>
+      <longflag>output</longflag>
+      <label>Output</label>
+      <description>Output</description>
+    </geometry>
+
+  </parameters>
+
+</executable>

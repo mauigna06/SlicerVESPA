@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<executable>
+
+  <category>Vespa</category>
+  <title>VespaMeshSubdivision</title>
+  <description>CGAL Vespa binding for 3D Slicer</description>
+  <version>0.1</version>
+  <documentation-url></documentation-url>
+  <license>LGPL</license>
+  <contributor>Kitware SAS</contributor>
+  <acknowledgements>Kitware SAS</acknowledgements>
+
+  <parameters>
+    <label>Mesh subdivision</label>
+    <description>Input/output parameters</description>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>input</channel>
+      <longflag>poly</longflag>
+      <label>Model</label>
+      <description>Polydata to process</description>
+    </geometry>
+
+    <string-enumeration>
+      <longflag>subdivisionType</longflag>
+      <label>Subdivision type</label>
+      <description>Subdivision method. This filter performs a surface mesh subdivision by creating new points to refine and smoothen a polygonal mesh. Several subdivision methods are available:
+- Catmull-Clark based on the PQQ pattern
+- Loop based on the PTQ pattern
+- Doo-Sabin based on the DQQ pattern
+- Sqrt3 based on the Sqrt3 pattern</description>
+      <default>Sqrt3</default>
+      <element>CatmullClark</element>
+      <element>Loop</element>
+      <element>DooSabin</element>
+      <element>Sqrt3</element>
+    </string-enumeration>
+    
+    <integer>
+      <longflag>numberOfIterations</longflag>
+      <label>Number of iterations</label>
+      <description>Number of iterations in the subdivision process.</description>
+      <default>1</default>
+    </integer>
+    
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>output</channel>
+      <longflag>output</longflag>
+      <label>Output</label>
+      <description>Output</description>
+    </geometry>
+
+  </parameters>
+
+</executable>

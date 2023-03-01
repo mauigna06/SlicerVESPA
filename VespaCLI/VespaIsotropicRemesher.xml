@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<executable>
+
+  <category>Vespa</category>
+  <title>VespaIsotropicRemesher</title>  
+  <description>CGAL Vespa binding for 3D Slicer</description>
+  <version>0.1</version>
+  <documentation-url></documentation-url>
+  <license>LGPL</license>
+  <contributor>Kitware SAS</contributor>
+  <acknowledgements>Kitware SAS</acknowledgements>
+
+  <parameters>
+    <label>Isotropic remesher</label>
+    <description>Input/output parameters</description>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>input</channel>
+      <longflag>poly</longflag>
+      <label>Model</label>
+      <description>Polydata to process</description>
+    </geometry>
+    
+    <double>
+      <longflag>targetLength</longflag>
+      <label>Target length</label>
+      <description>The edge target length for the result. If non is specified by the user, the value will be set as 1% of the boundary box diagonal</description>
+      <default>-1.0</default>
+    </double>
+    
+    <double>
+      <longflag>protectAngle</longflag>
+      <label>Protect angle</label>
+      <description>Feature edge angle threshold. These edges will be protected during remeshing</description>
+      <default>45.0</default>
+    </double>
+
+    <integer>
+      <longflag>numberOfIterations</longflag>
+      <label>Number of iterations</label>
+      <description>Number of iterations for the CGAL isotropic_remeshing.</description>
+      <default>1</default>
+    </integer>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>output</channel>
+      <longflag>output</longflag>
+      <label>Output</label>
+      <description>Output</description>
+    </geometry>
+
+  </parameters>
+
+</executable>
