@@ -25,14 +25,14 @@ add_subdirectory(VespaCLI VespaCLI-build)
 string(REPLACE ".lib" ".dll" gmp_dll ${GMP_LIBRARY_RELEASE})
 string(REPLACE ".lib" ".dll" mpfr_dll ${MPFR_LIBRARIES})
 
-install(
-    FILES 
+install(FILES
         $<TARGET_FILE:vtkCGALAlgorithm>
         $<TARGET_FILE:vtkCGALDelaunay>
         $<TARGET_FILE:vtkCGALPMP>
         ${gmp_dll}
         ${mpfr_dll}
-    DESTINATION ${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}
+    DESTINATION
+        ${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}
     COMPONENT RuntimeLibraries
     )
 
