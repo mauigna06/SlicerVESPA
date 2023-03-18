@@ -1,5 +1,10 @@
 set(MODULE_NAME VespaCLI)
 
+if(NOT WIN32)
+  set(CMAKE_INSTALL_RPATH "$ORIGIN")
+  set(CMAKE_BUILD_WITH_INSTALL_RPATH "$ORIGIN")
+endif()
+
 SEMMacroBuildCLI(
   NAME VespaBooleanOperation
   TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
