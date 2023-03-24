@@ -14,10 +14,10 @@ set(EXTENSION_DEPENDS "NA")
 set(SUPERBUILD_TOPLEVEL_PROJECT inner)
 
 # - Extension dependencies
-find_package(SlicerExecutionModel REQUIRED)
-include(${SlicerExecutionModel_USE_FILE})
 find_package(Slicer REQUIRED)
 include(${Slicer_USE_FILE})
+find_package(SlicerExecutionModel REQUIRED)
+include(${SlicerExecutionModel_USE_FILE})
 # Force install dir to Slicer_DIR so the Slicer macros will output the CLI module executables and XMLs in the right folder
 #set(CMAKE_INSTALL_PREFIX "${Slicer_DIR}")
 
