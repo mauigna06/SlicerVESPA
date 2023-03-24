@@ -82,6 +82,7 @@ else()
     set(MPFR_LIBRARIES ${mpfr_install_dir}/lib/${mpfr_so_name})
     set(MPFR_LIBRARIES_DIR ${mpfr_install_dir}/lib)
 
+    # Don't create imported targets because we won't use it in our code
     # Dummy project for dependencies
     ExternalProject_Add_Empty(${proj} DEPENDS GMP MPFR)
 endif()

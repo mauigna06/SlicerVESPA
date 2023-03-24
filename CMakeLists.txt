@@ -1,14 +1,14 @@
 cmake_minimum_required(VERSION 3.16.3...3.19.7 FATAL_ERROR)
 
-project(VespaCLI)
+project(SlicerVESPA)
 
 # - Extension meta-information
-set(EXTENSION_HOMEPAGE "https://gitlab.kitware.io/devapp/vespacli")
-set(EXTENSION_CATEGORY "Vespa")
+set(EXTENSION_HOMEPAGE "https://gitlab.kitware.com/vtk-cgal/slicer-vespa")
+set(EXTENSION_CATEGORY "VESPA")
 set(EXTENSION_CONTRIBUTORS "Alexy Pellegrini (Kitware SAS)")
-set(EXTENSION_DESCRIPTION "Vespa bridge for Slicer")
-set(EXTENSION_ICONURL "https://gitlab.kitware.io/devapp/vespacli/-/raw/master/Data/logo.png")
-set(EXTENSION_SCREENSHOTURLS "https://gitlab.kitware.io/devapp/vespacli/-/raw/master/Data/screenshot.png")
+set(EXTENSION_DESCRIPTION "VESPA bridge for Slicer")
+set(EXTENSION_ICONURL "https://gitlab.kitware.com/vtk-cgal/slicer-vespa/-/raw/master/Data/logo.png")
+set(EXTENSION_SCREENSHOTURLS "https://gitlab.kitware.com/vtk-cgal/slicer-vespa/-/raw/master/Data/screenshot.png")
 set(EXTENSION_DEPENDS "NA")
 
 set(SUPERBUILD_TOPLEVEL_PROJECT inner)
@@ -18,8 +18,6 @@ find_package(Slicer REQUIRED)
 include(${Slicer_USE_FILE})
 find_package(SlicerExecutionModel REQUIRED)
 include(${SlicerExecutionModel_USE_FILE})
-# Force install dir to Slicer_DIR so the Slicer macros will output the CLI module executables and XMLs in the right folder
-#set(CMAKE_INSTALL_PREFIX "${Slicer_DIR}")
 
 # - SuperBuild setup
 option(${EXTENSION_NAME}_SUPERBUILD "Build ${EXTENSION_NAME} and the projects it depends on." ON)
@@ -30,25 +28,25 @@ if(${EXTENSION_NAME}_SUPERBUILD)
 endif()
 
 # - Extension modules
-# - Build Vespa in this project to build only required targets 
+# - Build VESPA in this project to build only required targets
 include(FetchContent)
 FetchContent_Declare(
-    Vespa
+    VESPA
     GIT_REPOSITORY https://gitlab.kitware.com/vtk-cgal/vespa.git
     GIT_TAG master
     SOURCE_DIR vespa-src
 )
 
-FetchContent_GetProperties(Vespa)
-if(NOT Vespa_POPULATED)
-  FetchContent_Populate(Vespa)
+FetchContent_GetProperties(VESPA)
+if(NOT VESPA_POPULATED)
+  FetchContent_Populate(VESPA)
 endif()
 
 # EXCLUDE_FROM_ALL to prevent install tree to be installed
 add_subdirectory(${CMAKE_CURRENT_BINARY_DIR}/vespa-src ${CMAKE_CURRENT_BINARY_DIR}/vespa-build EXCLUDE_FROM_ALL)
-add_subdirectory(VespaCLI)
+add_subdirectory(SlicerVESPA)
 
-# - Custom installation
+# - Custom installation needed for relocatable packaging
 if(WIN32)
     # We don't have any CMake friendly way to get this
     # Assume the .lib and .dll are in the same folder (because we use a specific gmp distribution)
@@ -65,7 +63,7 @@ else()
         COMPONENT RuntimeLibraries
     )
 
-    # generate symlink so Vespa SO can find our gmp and mpfr
+    # generate symlink so VESPA SO can find our gmp and mpfr
     get_filename_component(gmp_so_name ${GMP_LIBRARY_RELEASE} NAME)
     get_filename_component(mpfr_so_name ${MPFR_LIBRARIES} NAME)
 
@@ -91,7 +89,6 @@ install(FILES
 )
 
 set(EXTENSION_CPACK_INSTALL_CMAKE_PROJECTS)
-#list(APPEND EXTENSION_CPACK_INSTALL_CMAKE_PROJECTS "${Foo_DIR};Foo;RuntimeLibraries;/")
 set(${EXTENSION_NAME}_CPACK_INSTALL_CMAKE_PROJECTS "${EXTENSION_CPACK_INSTALL_CMAKE_PROJECTS}" CACHE STRING "List of external projects to install" FORCE)
 
 #-----------------------------------------------------------------------------

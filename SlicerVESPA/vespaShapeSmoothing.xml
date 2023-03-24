@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <executable>
 
-  <category>Vespa</category>
-  <title>VespaPatchFilling</title>
-  <description>CGAL Vespa binding for 3D Slicer</description>
+  <category>VESPA</category>
+  <title>ShapeSmoothing</title>
+  <description>Smooths a mesh</description>
   <version>0.1</version>
   <documentation-url></documentation-url>
   <license>LGPL</license>
@@ -11,7 +11,7 @@
   <acknowledgements>Kitware SAS</acknowledgements>
 
   <parameters>
-    <label>Alpha wrapping</label>
+    <label>Shape smoothing</label>
     <description>Input/output parameters</description>
 
     <geometry type="model" fileExtensions=".vtp">
@@ -20,17 +20,21 @@
       <label>Model</label>
       <description>Polydata to process</description>
     </geometry>
-
-    <integer-enumeration>
-      <longflag>fairingContinuity</longflag>
-      <label>Fairing Continuity</label>
-      <description>A value controling the tangential continuity of the output surface patch. The possible values are 0, 1 and 2, refering to the C0, C1 and C2 continuity Default is 1. Use 0 for plannar filling.</description>
-      <default>1</default>
-      <element>0</element>
-      <element>1</element>
-      <element>2</element>
-    </integer-enumeration>
     
+    <double>
+      <longflag>timeStep</longflag>
+      <label>Time step</label>
+      <description>The time step indicating the smoothing speed. A higher value leads to a faster distortion of the shape. Standard values lie in the range 1e-6 to 1.</description>
+      <default>0.001</default>
+    </double>
+
+    <integer>
+      <longflag>numberOfIterations</longflag>
+      <label>Number of iterations</label>
+      <description>Number of iterations used in the smoothing process.</description>
+      <default>1</default>
+    </integer>
+
     <geometry type="model" fileExtensions=".vtp">
       <channel>output</channel>
       <longflag>output</longflag>

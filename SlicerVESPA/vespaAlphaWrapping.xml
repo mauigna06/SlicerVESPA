@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <executable>
 
-  <category>Vespa</category>
-  <title>VespaAlphaWrapping</title>
-  <description>CGAL Vespa binding for 3D Slicer</description>
+  <category>VESPA</category>
+  <title>AlphaWrapping</title>
+  <description>Perform an alpha wrapping on a mesh</description>
   <version>0.1</version>
   <documentation-url></documentation-url>
   <license>LGPL</license>

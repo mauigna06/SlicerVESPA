@@ -1,0 +1,42 @@
+set(MODULE_NAME SlicerVESPA)
+
+if(NOT WIN32)
+  set(CMAKE_INSTALL_RPATH "$ORIGIN")
+  set(CMAKE_BUILD_WITH_INSTALL_RPATH "$ORIGIN")
+endif()
+
+SEMMacroBuildCLI(
+  NAME vespaBooleanOperation
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )
+
+SEMMacroBuildCLI(
+  NAME vespaAlphaWrapping
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )
+
+SEMMacroBuildCLI(
+  NAME vespaPatchFilling
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )
+
+SEMMacroBuildCLI(
+  NAME vespaIsotropicRemesher
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )
+
+SEMMacroBuildCLI(
+  NAME vespaMeshSubdivision
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )
+
+SEMMacroBuildCLI(
+  NAME vespaShapeSmoothing
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )

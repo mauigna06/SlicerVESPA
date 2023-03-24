@@ -2,9 +2,9 @@
 
 <executable>
 
-  <category>Vespa</category>
-  <title>VespaBooleanOperation</title>
-  <description>CGAL Vespa binding for 3D Slicer</description>
+  <category>VESPA</category>
+  <title>BooleanOperation</title>
+  <description>Perform a boolean operation between two meshes</description>
   <version>0.1</version>
   <documentation-url></documentation-url>
   <license>LGPL</license>

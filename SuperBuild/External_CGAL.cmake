@@ -1,6 +1,8 @@
 set(proj CGAL)
 
 # Set dependency list
+# Even if CGAL uses boost, eigen, gmp and mpfr in its code, we don't build CGAL since it is a header only library
+# The dependencies will be passed down to CGAL config module in our code
 set(${proj}_DEPENDS
     ""
 )

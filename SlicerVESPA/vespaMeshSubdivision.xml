@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <executable>
 
-  <category>Vespa</category>
-  <title>VespaMeshSubdivision</title>
-  <description>CGAL Vespa binding for 3D Slicer</description>
+  <category>VESPA</category>
+  <title>MeshSubdivision</title>
+  <description>Perform a mesh subdivision</description>
   <version>0.1</version>
   <documentation-url></documentation-url>
   <license>LGPL</license>
