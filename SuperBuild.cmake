@@ -43,6 +43,7 @@ ExternalProject_Add(${proj}
         # Superbuild
         -D${EXTENSION_NAME}_SUPERBUILD:BOOL=OFF
         -DEXTENSION_SUPERBUILD_BINARY_DIR:PATH=${${EXTENSION_NAME}_BINARY_DIR}
+        -DBUILD_TESTING:BOOL=OFF
     DEPENDS
         ${${proj}_DEPENDS}
     )
