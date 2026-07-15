@@ -46,6 +46,8 @@
 #include <CGAL/Polygon_mesh_processing/orient_polygon_soup.h>
 #include <CGAL/Polygon_mesh_processing/polygon_soup_to_polygon_mesh.h>
 #include <CGAL/Polygon_mesh_processing/repair_polygon_soup.h>
+#include <CGAL/Polygon_mesh_processing/repair_self_intersections.h>
+#include <CGAL/Polygon_mesh_processing/self_intersections.h>
 #include <CGAL/Polygon_mesh_processing/stitch_borders.h>
 #include <CGAL/Polygon_mesh_processing/triangulate_faces.h>
 #include <CGAL/Surface_mesh.h>
@@ -184,14 +186,9 @@ int countBoundaryEdges(vtkPolyData* polyData)
 // are duplicated so the result is a proper 2-manifold that CGAL corefinement
 // accepts. Returns nullptr on hard failure; sets `closed` to whether the
 // repaired mesh bounds a volume.
-vtkSmartPointer<vtkPolyData> repairWithCGAL(vtkPolyData* polyData, const std::string& label,
-  bool& closed)
+void polyDataToSoup(vtkPolyData* polyData, std::vector<Kernel::Point_3>& points,
+  std::vector<std::vector<std::size_t>>& polygons)
 {
-  closed = false;
-
-  std::vector<Kernel::Point_3> points;
-  std::vector<std::vector<std::size_t>> polygons;
-
   points.reserve(polyData->GetNumberOfPoints());
   for (vtkIdType pointId = 0; pointId < polyData->GetNumberOfPoints(); ++pointId)
   {
@@ -214,6 +211,17 @@ vtkSmartPointer<vtkPolyData> repairWithCGAL(vtkPolyData* polyData, const std::st
     }
     polygons.push_back(std::move(polygon));
   }
+}
+
+//------------------------------------------------------------------------------
+vtkSmartPointer<vtkPolyData> repairWithCGAL(vtkPolyData* polyData, const std::string& label,
+  bool& closed)
+{
+  closed = false;
+
+  std::vector<Kernel::Point_3> points;
+  std::vector<std::vector<std::size_t>> polygons;
+  polyDataToSoup(polyData, points, polygons);
 
   SurfaceMesh mesh;
   try
@@ -230,6 +238,26 @@ vtkSmartPointer<vtkPolyData> repairWithCGAL(vtkPolyData* polyData, const std::st
     if (!CGAL::is_triangle_mesh(mesh))
     {
       PMP::triangulate_faces(mesh);
+    }
+
+    // Corefinement refuses inputs that self-intersect in the corefined region.
+    // Real-world inputs (decimated/smoothed segmentation surfaces) often carry
+    // a few tiny localized self-intersections, so remove them by local
+    // remeshing (remove the offending faces and refill the holes).
+    if (PMP::does_self_intersect(mesh))
+    {
+      std::cerr << label << ": mesh self-intersects; attempting local repair." << std::endl;
+      if (PMP::experimental::remove_self_intersections(mesh))
+      {
+        std::cerr << label << ": self-intersections resolved." << std::endl;
+      }
+      else
+      {
+        std::cerr << label
+                  << ": some self-intersections could not be resolved; the boolean operation "
+                     "may fail."
+                  << std::endl;
+      }
     }
   }
   catch (const std::exception& e)
@@ -322,6 +350,31 @@ vtkSmartPointer<vtkPolyData> prepareInput(vtkPolyData* polyData, const std::stri
 }
 
 //------------------------------------------------------------------------------
+// Diagnostic used on the failure path: CGAL corefinement (run with
+// throw_on_self_intersection) refuses inputs that self-intersect in the
+// corefined region, and that is the most likely remaining failure mode once
+// both inputs are known to be closed. Returns 1/0, or -1 if the check failed.
+int checkSelfIntersection(vtkPolyData* polyData)
+{
+  std::vector<Kernel::Point_3> points;
+  std::vector<std::vector<std::size_t>> polygons;
+  polyDataToSoup(polyData, points, polygons);
+
+  try
+  {
+    SurfaceMesh mesh;
+    PMP::orient_polygon_soup(points, polygons);
+    PMP::polygon_soup_to_polygon_mesh(points, polygons, mesh);
+    return PMP::does_self_intersect(mesh) ? 1 : 0;
+  }
+  catch (const std::exception& e)
+  {
+    std::cerr << "Self-intersection check failed: " << e.what() << std::endl;
+    return -1;
+  }
+}
+
+//------------------------------------------------------------------------------
 vtkSmartPointer<vtkPolyData> translatePolyData(vtkPolyData* polyData, const double offset[3])
 {
   vtkNew<vtkTransform> transform;
@@ -340,15 +393,23 @@ vtkSmartPointer<vtkPolyData> translatePolyData(vtkPolyData* polyData, const doub
 struct ErrorObserver
 {
   bool ErrorOccurred = false;
-  std::string LastMessage;
+  std::string Messages;
 
+  // Accumulate every error message: the algorithm's own message (the real
+  // failure reason, e.g. CGAL's self-intersection error) fires before the
+  // executive's generic "returned failure" message, so keeping only the last
+  // one would discard the useful part.
   static void Callback(vtkObject*, unsigned long, void* clientData, void* callData)
   {
     auto* self = static_cast<ErrorObserver*>(clientData);
     self->ErrorOccurred = true;
     if (callData)
     {
-      self->LastMessage = static_cast<const char*>(callData);
+      if (!self->Messages.empty())
+      {
+        self->Messages += "\n";
+      }
+      self->Messages += static_cast<const char*>(callData);
     }
   }
 };
@@ -375,7 +436,7 @@ vtkSmartPointer<vtkPolyData> runBooleanOnce(vtkPolyData* inputA, vtkPolyData* in
 
   if (observer.ErrorOccurred)
   {
-    errorMessage = observer.LastMessage;
+    errorMessage = observer.Messages;
     return nullptr;
   }
 
@@ -487,5 +548,25 @@ int main(int argc, char* argv[])
 
   std::cerr << "VESPABooleanOperations: all attempts failed. Last error: " << errorMessage
             << std::endl;
+
+  // Failure diagnostics: report the usual corefinement precondition and keep
+  // the prepared inputs on disk so the failure can be replayed offline.
+  const char* selfIntersectionText[] = { "check failed", "no", "YES" };
+  const int selfIntersectA = checkSelfIntersection(preparedA);
+  const int selfIntersectB = checkSelfIntersection(preparedB);
+  std::cerr << "Prepared input A self-intersects: " << selfIntersectionText[selfIntersectA + 1]
+            << std::endl;
+  std::cerr << "Prepared input B self-intersects: " << selfIntersectionText[selfIntersectB + 1]
+            << std::endl;
+
+  const std::string dumpPathA = outputModel + ".failed_inputA.vtp";
+  const std::string dumpPathB = outputModel + ".failed_inputB.vtp";
+  if (writePolyData(dumpPathA, preparedA) && writePolyData(dumpPathB, preparedB))
+  {
+    std::cerr << "Prepared inputs saved for offline replay:" << std::endl
+              << "  " << dumpPathA << std::endl
+              << "  " << dumpPathB << std::endl;
+  }
+
   return EXIT_FAILURE;
 }
