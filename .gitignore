@@ -1,0 +1,12 @@
+# Build directories
+build/
+*-build/
+inner-build/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors
+.vscode/
+*.user

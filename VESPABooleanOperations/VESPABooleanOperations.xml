@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<executable>
+  <category>Surface Models</category>
+  <title>VESPA Boolean Operations (CGAL)</title>
+  <description><![CDATA[Robust boolean operations (union, intersection, difference) between two closed triangulated surface meshes, computed with CGAL exact corefinement through Kitware's VESPA library. Inputs are repaired (triangulated, cleaned, non-manifold vertices duplicated, borders stitched) before the operation. This module always runs as a separate process; its binaries link CGAL and are therefore governed by the GPLv3 license.]]></description>
+  <version>1.0.0</version>
+  <documentation-url>https://github.com/mauigna06/SlicerVESPA</documentation-url>
+  <license><![CDATA[Source: BSD-3-Clause. Distributed binaries: GPLv3 (CGAL linkage).]]></license>
+  <contributor>Mauro I. Dominguez</contributor>
+  <acknowledgements><![CDATA[VESPA is developed by Kitware; CGAL is developed by the CGAL Project.]]></acknowledgements>
+  <parameters>
+    <label>IO</label>
+    <description><![CDATA[Input/output models]]></description>
+    <geometry>
+      <name>inputModelA</name>
+      <label>Input model A</label>
+      <channel>input</channel>
+      <index>0</index>
+      <description><![CDATA[First input model (closed surface mesh)]]></description>
+    </geometry>
+    <geometry>
+      <name>inputModelB</name>
+      <label>Input model B</label>
+      <channel>input</channel>
+      <index>1</index>
+      <description><![CDATA[Second input model (closed surface mesh)]]></description>
+    </geometry>
+    <geometry>
+      <name>outputModel</name>
+      <label>Output model</label>
+      <channel>output</channel>
+      <index>2</index>
+      <description><![CDATA[Result of the boolean operation]]></description>
+    </geometry>
+  </parameters>
+  <parameters>
+    <label>Operation</label>
+    <description><![CDATA[Boolean operation settings]]></description>
+    <string-enumeration>
+      <name>operation</name>
+      <longflag>operation</longflag>
+      <label>Operation</label>
+      <default>union</default>
+      <element>union</element>
+      <element>intersection</element>
+      <element>difference</element>
+      <element>difference2</element>
+      <description><![CDATA[Boolean operation to perform. "difference" computes A - B, "difference2" computes B - A.]]></description>
+    </string-enumeration>
+    <integer>
+      <name>numberOfRetries</name>
+      <longflag>numberOfRetries</longflag>
+      <label>Number of retries</label>
+      <default>5</default>
+      <description><![CDATA[If the operation fails, retry up to this many times, each time applying a small random translation to input B to break degenerate coplanar/tangential configurations.]]></description>
+    </integer>
+    <integer>
+      <name>translateRandomly</name>
+      <longflag>translateRandomly</longflag>
+      <label>Random translation order of magnitude</label>
+      <default>3</default>
+      <description><![CDATA[Order of magnitude of the retry translation: the magnitude used is 10^-N (in model units, typically millimeters).]]></description>
+    </integer>
+  </parameters>
+</executable>
