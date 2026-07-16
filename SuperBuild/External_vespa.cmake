@@ -1,7 +1,7 @@
 set(proj vespa)
 
 # Set dependency list
-set(${proj}_DEPENDENCIES CGAL)
+set(${proj}_DEPENDENCIES CGAL Boost Eigen3)
 
 # Include dependent projects if any
 ExternalProject_Include_Dependencies(${proj} PROJECT_VAR proj DEPENDS_VAR ${proj}_DEPENDENCIES)
@@ -58,6 +58,9 @@ if(NOT DEFINED vespa_DIR AND NOT ${CMAKE_PROJECT_NAME}_USE_SYSTEM_${proj})
       -DVTK_DIR:PATH=${VTK_DIR}
       -DCGAL_DIR:PATH=${CGAL_DIR}
       -DCGAL_DISABLE_GMP:BOOL=ON
+      -DBoost_INCLUDE_DIR:PATH=${Boost_INCLUDE_DIR}
+      -DBoost_NO_BOOST_CMAKE:BOOL=${Boost_NO_BOOST_CMAKE}
+      -DEigen3_DIR:PATH=${Eigen3_DIR}
     DEPENDS
       ${${proj}_DEPENDENCIES}
     )

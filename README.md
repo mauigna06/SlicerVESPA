@@ -57,13 +57,16 @@ cmake -S SlicerVESPA -B SlicerVESPA-build -DSlicer_DIR=/path/to/Slicer-SuperBuil
 cmake --build SlicerVESPA-build -j$(nproc)
 ```
 
-The superbuild automatically downloads and builds:
+The superbuild automatically downloads and builds all dependencies (no system
+packages required):
 
-- CGAL 6.0.1 (header-only, configured with `CGAL_DISABLE_GMP=ON` so
-  Boost.Multiprecision provides exact number types — no GMP/MPFR needed),
+- Boost 1.86.0 (headers only — with `CGAL_DISABLE_GMP=ON`, Boost.Multiprecision
+  provides the exact number types, so GMP/MPFR are not needed),
+- Eigen 3.4.0 (headers only),
+- CGAL 6.0.1 (header-only),
 - VESPA (pinned commit, small compatibility patch for CGAL 6), built as **static** VTK
   modules against Slicer's VTK, so the CLI executable is self-contained.
 
-System requirements (Linux): Boost headers (`libboost-dev`) and Eigen3 (`libeigen3-dev`).
-TODO: add Boost and Eigen3 external projects so the extension builds unmodified on the
-Slicer extensions factory (Windows/macOS).
+To use system-installed dependencies instead (e.g. `libboost-dev`, `libeigen3-dev`),
+configure with `-DSlicerVESPA_USE_SYSTEM_Boost=ON` and/or
+`-DSlicerVESPA_USE_SYSTEM_Eigen3=ON`.
