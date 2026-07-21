@@ -3,9 +3,9 @@
 
   <category>VESPA</category>
   <title>AlphaWrapping</title>
-  <description>Perform an alpha wrapping on a mesh</description>
+  <description>Computes a watertight, 2-manifold surface that tightly shrink-wraps the input mesh (CGAL 3D Alpha Wrapping). Useful for repairing meshes that are non-manifold, self-intersecting, or contain holes. Alpha sets how tightly the wrap follows concave regions; Offset dilates the result to guarantee a valid 2-manifold output.</description>
   <version>0.1</version>
-  <documentation-url></documentation-url>
+  <documentation-url>https://doc.cgal.org/latest/Alpha_wrap_3/index.html</documentation-url>
   <license>LGPL</license>
   <contributor>Kitware SAS</contributor>
   <acknowledgements>Kitware SAS</acknowledgements>
@@ -31,14 +31,14 @@
     <double>
       <longflag>alpha</longflag>
       <label>Alpha</label>
-      <description>Drive the maximum circumcenter of the faces in the resulting mesh. A smaller Alpha means a better penetration into concave parts of the mesh</description>
+      <description>Drive the maximum circumradius of the faces in the resulting mesh. A smaller Alpha means a better penetration into concave parts of the mesh</description>
       <default>5.0</default>
     </double>
     
     <double>
       <longflag>offset</longflag>
       <label>Offset</label>
-      <description>Offset the resulting mesh. This non-null dilatation fix degeneracies and garantee a 2-manifold output</description>
+      <description>Offset the resulting mesh. This non-null dilation fixes degeneracies and guarantees a 2-manifold output</description>
       <default>3.0</default>
     </double>
 

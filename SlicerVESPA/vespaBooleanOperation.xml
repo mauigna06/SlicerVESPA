@@ -4,9 +4,9 @@
 
   <category>VESPA</category>
   <title>BooleanOperation</title>
-  <description>Perform a boolean operation between two meshes</description>
+  <description>Computes the boolean combination (union, intersection, or difference) of two triangulated surface meshes, using CGAL Polygon Mesh Processing corefinement.</description>
   <version>0.1</version>
-  <documentation-url></documentation-url>
+  <documentation-url>https://doc.cgal.org/latest/Polygon_mesh_processing/index.html</documentation-url>
   <license>LGPL</license>
   <contributor>Kitware SAS</contributor>
   <acknowledgements>Kitware SAS</acknowledgements>

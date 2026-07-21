@@ -3,9 +3,9 @@
 
   <category>VESPA</category>
   <title>ShapeSmoothing</title>
-  <description>Smooths a mesh</description>
+  <description>Smooths a triangulated surface using mean curvature flow, reducing noise while preserving overall shape (CGAL Polygon Mesh Processing smoothing).</description>
   <version>0.1</version>
-  <documentation-url></documentation-url>
+  <documentation-url>https://doc.cgal.org/latest/Polygon_mesh_processing/index.html</documentation-url>
   <license>LGPL</license>
   <contributor>Kitware SAS</contributor>
   <acknowledgements>Kitware SAS</acknowledgements>

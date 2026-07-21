@@ -3,9 +3,9 @@
 
   <category>VESPA</category>
   <title>MeshSubdivision</title>
-  <description>Perform a mesh subdivision</description>
+  <description>Refines and smooths a surface mesh by recursively subdividing its faces using a Catmull-Clark, Loop, Doo-Sabin, or Sqrt-3 scheme (CGAL 3D Surface Subdivision Methods).</description>
   <version>0.1</version>
-  <documentation-url></documentation-url>
+  <documentation-url>https://doc.cgal.org/latest/Subdivision_method_3/index.html</documentation-url>
   <license>LGPL</license>
   <contributor>Kitware SAS</contributor>
   <acknowledgements>Kitware SAS</acknowledgements>

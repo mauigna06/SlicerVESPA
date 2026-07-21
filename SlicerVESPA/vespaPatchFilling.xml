@@ -3,15 +3,15 @@
 
   <category>VESPA</category>
   <title>PatchFilling</title>
-  <description>CGAL VESPA binding for 3D Slicer</description>
+  <description>Fills holes in a triangulated surface by triangulating each boundary and optionally fairing the new patch to a target continuity (CGAL Polygon Mesh Processing hole filling).</description>
   <version>0.1</version>
-  <documentation-url></documentation-url>
+  <documentation-url>https://doc.cgal.org/latest/Polygon_mesh_processing/index.html</documentation-url>
   <license>LGPL</license>
   <contributor>Kitware SAS</contributor>
   <acknowledgements>Kitware SAS</acknowledgements>
 
   <parameters>
-    <label>Alpha wrapping</label>
+    <label>Patch filling</label>
     <description>Input/output parameters</description>
 
     <geometry type="model" fileExtensions=".vtp">
@@ -24,7 +24,7 @@
     <integer-enumeration>
       <longflag>fairingContinuity</longflag>
       <label>Fairing Continuity</label>
-      <description>A value controling the tangential continuity of the output surface patch. The possible values are 0, 1 and 2, refering to the C0, C1 and C2 continuity Default is 1. Use 0 for plannar filling.</description>
+      <description>A value controlling the tangential continuity of the output surface patch. The possible values are 0, 1 and 2, referring to C0, C1 and C2 continuity. Default is 1. Use 0 for planar filling.</description>
       <default>1</default>
       <element>0</element>
       <element>1</element>
