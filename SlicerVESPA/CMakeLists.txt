@@ -5,14 +5,6 @@ include(${SlicerExecutionModel_USE_FILE})
 # imported targets (CGAL::CGAL, vtkCGALAlgorithm, vtkCGALPMP, ...) are inherited
 # here, so they are not searched for again.
 
-# vespa is linked statically, so the CLI executables carry no co-located
-# third-party shared libraries. Set an $ORIGIN RPATH on Linux only (Windows has
-# no RPATH concept; on macOS the self-contained binary resolves without it).
-if(UNIX AND NOT APPLE)
-  set(CMAKE_INSTALL_RPATH "$ORIGIN")
-  set(CMAKE_BUILD_WITH_INSTALL_RPATH "$ORIGIN")
-endif()
-
 # vespaBooleanOperation additionally repairs its inputs into closed 2-manifolds
 # before the CGAL corefinement, converting the mesh to a CGAL polygon soup and
 # back through vtkPolyData/vtkCellArray/vtkPoints (VTK::CommonDataModel).
