@@ -31,7 +31,7 @@ static int CGALMeshSubdivisionFromString(const std::string& str)
 
 int ModuleEntryPoint(int argc, char* argv[])
 {
-  PARSE_ARGS
+  PARSE_ARGS;
 
   vtkNew<vtkXMLPolyDataReader> polyReader;
   polyReader->SetFileName(poly.c_str());

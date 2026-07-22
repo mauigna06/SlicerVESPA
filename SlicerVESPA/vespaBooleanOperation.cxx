@@ -27,7 +27,7 @@ extern "C"
 
 int ModuleEntryPoint(int argc, char* argv[])
 {
-  PARSE_ARGS
+  PARSE_ARGS;
 
   vtkNew<vtkXMLPolyDataReader> firstPolyReader;
   firstPolyReader->SetFileName(firstPoly.c_str());
