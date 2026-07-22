@@ -1,9 +1,9 @@
 #include "vespaAlphaWrappingCLP.h"
 
-#include "vespaPolyDataIO.h"
-
 #include <vtkCGALAlphaWrapping.h>
 #include <vtkNew.h>
+#include <vtkXMLPolyDataReader.h>
+#include <vtkXMLPolyDataWriter.h>
 
 extern "C"
 {
@@ -12,7 +12,8 @@ int ModuleEntryPoint(int argc, char* argv[])
 {
   PARSE_ARGS;
 
-  vtkSmartPointer<vtkAlgorithm> polyReader = vespa::CreatePolyDataReader(poly);
+  vtkNew<vtkXMLPolyDataReader> polyReader;
+  polyReader->SetFileName(poly.c_str());
 
   vtkNew<vtkCGALAlphaWrapping> alphaWrapping;
   alphaWrapping->SetInputConnection(polyReader->GetOutputPort());
@@ -20,7 +21,10 @@ int ModuleEntryPoint(int argc, char* argv[])
   alphaWrapping->SetOffset(offset);
   alphaWrapping->SetAbsoluteThresholds(absoluteThresholds);
 
-  return vespa::WritePolyData(alphaWrapping->GetOutputPort(), output) ? 0 : 1;
+  vtkNew<vtkXMLPolyDataWriter> writer;
+  writer->SetFileName(output.c_str());
+  writer->SetInputConnection(alphaWrapping->GetOutputPort());
+  return writer->Write() ? 0 : 1;
 }
 
 }

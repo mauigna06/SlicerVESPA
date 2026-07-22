@@ -1,7 +1,5 @@
 #include "vespaBooleanOperationCLP.h"
 
-#include "vespaPolyDataIO.h"
-
 #include <vtkCGALBooleanOperation.h>
 
 // VTK includes (input preparation)
@@ -11,6 +9,8 @@
 #include <vtkPoints.h>
 #include <vtkPolyData.h>
 #include <vtkSmartPointer.h>
+#include <vtkXMLPolyDataReader.h>
+#include <vtkXMLPolyDataWriter.h>
 
 // CGAL includes (input repair)
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
@@ -177,11 +177,12 @@ vtkSmartPointer<vtkPolyData> prepareInput(vtkPolyData* polyData, const std::stri
 }
 
 //------------------------------------------------------------------------------
-// Reads a mesh (in any format vespa::CreatePolyDataReader supports) into a
-// vtkPolyData, or returns nullptr on failure.
+// Reads an XML PolyData (.vtp) mesh into a vtkPolyData, or returns nullptr on
+// failure.
 vtkSmartPointer<vtkPolyData> readMesh(const std::string& fileName)
 {
-  vtkSmartPointer<vtkAlgorithm> reader = vespa::CreatePolyDataReader(fileName);
+  vtkNew<vtkXMLPolyDataReader> reader;
+  reader->SetFileName(fileName.c_str());
   reader->Update();
   vtkPolyData* polyData = vtkPolyData::SafeDownCast(reader->GetOutputDataObject(0));
   if (!polyData || polyData->GetNumberOfPoints() == 0)
@@ -240,7 +241,10 @@ int ModuleEntryPoint(int argc, char* argv[])
   boolFilter->SetInputData(0, preparedFirst);
   boolFilter->SetInputData(1, preparedSecond);
 
-  return vespa::WritePolyData(boolFilter->GetOutputPort(), output) ? 0 : 1;
+  vtkNew<vtkXMLPolyDataWriter> writer;
+  writer->SetFileName(output.c_str());
+  writer->SetInputConnection(boolFilter->GetOutputPort());
+  return writer->Write() ? 0 : 1;
 }
 
 }

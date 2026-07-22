@@ -15,14 +15,14 @@
     <label>Boolean operation</label>
     <description>Input/output parameters</description>
 
-    <geometry type="model" fileExtensions=".vtp,.vtk,.ply,.obj,.stl,.byu,.g">
+    <geometry type="model" fileExtensions=".vtp">
       <channel>input</channel>
       <longflag>firstPoly</longflag>
       <label>First operand</label>
       <description>First operand of the boolean operation</description>
     </geometry>
 
-    <geometry type="model" fileExtensions=".vtp,.vtk,.ply,.obj,.stl,.byu,.g">
+    <geometry type="model" fileExtensions=".vtp">
       <channel>input</channel>
       <longflag>secondPoly</longflag>
       <label>Second operand</label>
@@ -39,7 +39,7 @@
       <element>union</element>
     </string-enumeration>
 
-    <geometry type="model" fileExtensions=".vtp,.vtk">
+    <geometry type="model" fileExtensions=".vtp">
       <channel>output</channel>
       <longflag>output</longflag>
       <label>Output</label>
