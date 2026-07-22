@@ -15,11 +15,6 @@ include(${SlicerExecutionModel_USE_FILE})
 # to the list every CLI below links against.
 find_package(VTK COMPONENTS ${Slicer_VTK_COMPONENTS} CommonDataModel REQUIRED)
 
-# EXECUTABLE_ONLY is a GPL-compliance requirement, not just a packaging choice:
-# a shared-library CLI is loaded and run inside the host Slicer process, whereas
-# an executable CLI always runs as a separate process communicating through
-# files and command-line arguments ("mere aggregation"), which keeps the GPL
-# CGAL/VESPA code out of the calling application's process.
 SEMMacroBuildCLI(
   NAME vespaBooleanOperation
   TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
