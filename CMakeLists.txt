@@ -35,18 +35,6 @@ if(${EXTENSION_NAME}_SUPERBUILD)
   return()
 endif()
 
-#-----------------------------------------------------------------------------
-# Inner build: the CLI modules link the (static) vespa libraries.
-#
-# vespa's exported targets reference CGAL::CGAL and CGAL::Eigen3_support, so
-# CGAL and Eigen3 must be found (and the Eigen3 support target created) first.
-#
-# GMP/MPFR are intentionally NOT used: CGAL is configured with
-# CGAL_DISABLE_GMP=ON and relies on Boost.Multiprecision for the exact number
-# types on every platform. This avoids shipping libgmp/libmpfr binaries that
-# could clash with versions loaded by other Slicer extensions or bundled Python
-# packages, and removes all platform-specific shared-library packaging (no
-# hardcoded .so/.dll/.dylib names and no SONAME symlinks are needed anymore).
 find_package(CGAL 6.0 REQUIRED)
 find_package(Eigen3 3.2.0 REQUIRED)
 include(CGAL_Eigen3_support)
@@ -57,9 +45,6 @@ find_package(vespa REQUIRED)
 add_subdirectory(SlicerVESPA)
 ## NEXT_MODULE
 
-#-----------------------------------------------------------------------------
-# vespa is linked statically and CGAL is header-only, so the CLI executables
-# are self-contained: there are no third-party shared libraries to package.
 set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${CMAKE_BINARY_DIR};${EXTENSION_NAME};ALL;/")
 
 #-----------------------------------------------------------------------------
