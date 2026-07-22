@@ -16,7 +16,12 @@ endif()
 # vespaBooleanOperation additionally repairs its inputs into closed 2-manifolds
 # before the CGAL corefinement, converting the mesh to a CGAL polygon soup and
 # back through vtkPolyData/vtkCellArray/vtkPoints (VTK::CommonDataModel).
-set(vespaBooleanExtraLibraries VTK::CommonDataModel)
+#
+# CommonDataModel is not one of Slicer's requested VTK components, so re-run
+# find_package with Slicer's full component set plus CommonDataModel: this
+# rebuilds ${VTK_LIBRARIES} as that superset, adding the CommonDataModel target
+# to the list every CLI below links against.
+find_package(VTK COMPONENTS ${Slicer_VTK_COMPONENTS} CommonDataModel REQUIRED)
 
 # EXECUTABLE_ONLY is a GPL-compliance requirement, not just a packaging choice:
 # a shared-library CLI is loaded and run inside the host Slicer process, whereas
@@ -25,7 +30,7 @@ set(vespaBooleanExtraLibraries VTK::CommonDataModel)
 # CGAL/VESPA code out of the calling application's process.
 SEMMacroBuildCLI(
   NAME vespaBooleanOperation
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaBooleanExtraLibraries}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
   EXECUTABLE_ONLY
   )
 
