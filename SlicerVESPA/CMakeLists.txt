@@ -19,6 +19,11 @@ endif()
 # are linked explicitly to guarantee their headers and symbols are available.
 set(vespaVTKIOLibraries VTK::IOGeometry VTK::IOLegacy VTK::IOPLY)
 
+# vespaBooleanOperation additionally repairs its inputs into closed 2-manifolds
+# before the CGAL corefinement, converting the mesh to a CGAL polygon soup and
+# back through vtkPolyData/vtkCellArray/vtkPoints (VTK::CommonDataModel).
+set(vespaBooleanExtraLibraries VTK::CommonDataModel)
+
 # EXECUTABLE_ONLY is a GPL-compliance requirement, not just a packaging choice:
 # a shared-library CLI is loaded and run inside the host Slicer process, whereas
 # an executable CLI always runs as a separate process communicating through
@@ -26,7 +31,7 @@ set(vespaVTKIOLibraries VTK::IOGeometry VTK::IOLegacy VTK::IOPLY)
 # CGAL/VESPA code out of the calling application's process.
 SEMMacroBuildCLI(
   NAME vespaBooleanOperation
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries} ${vespaBooleanExtraLibraries}
   EXECUTABLE_ONLY
   )
 
