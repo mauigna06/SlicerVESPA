@@ -1,28 +1,24 @@
 #include "vespaPatchFillingCLP.h"
 
-#include <vtkCGALPatchFilling.h>
-#include <vtkXMLPolyDataReader.h>
-#include <vtkXMLPolyDataWriter.h>
+#include "vespaPolyDataIO.h"
 
-extern "C" 
+#include <vtkCGALPatchFilling.h>
+#include <vtkNew.h>
+
+extern "C"
 {
 
 int ModuleEntryPoint(int argc, char* argv[])
 {
   PARSE_ARGS;
 
-  vtkNew<vtkXMLPolyDataReader> polyReader;
-  polyReader->SetFileName(poly.c_str());
+  vtkSmartPointer<vtkAlgorithm> polyReader = vespa::CreatePolyDataReader(poly);
 
-  vtkNew<vtkCGALPatchFilling> alphaWrapping;
-  alphaWrapping->SetInputConnection(polyReader->GetOutputPort());
-  alphaWrapping->SetFairingContinuity(fairingContinuity);
- 
-  vtkNew<vtkXMLPolyDataWriter> writer;
-  writer->SetFileName(output.c_str());
-  writer->SetInputConnection(alphaWrapping->GetOutputPort());
- 
-  return writer->Write() ? 0 : 1;
+  vtkNew<vtkCGALPatchFilling> patchFilling;
+  patchFilling->SetInputConnection(polyReader->GetOutputPort());
+  patchFilling->SetFairingContinuity(fairingContinuity);
+
+  return vespa::WritePolyData(patchFilling->GetOutputPort(), output) ? 0 : 1;
 }
 
 }

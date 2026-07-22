@@ -1,10 +1,11 @@
 #include "vespaMeshSubdivisionCLP.h"
 
-#include <vtkCGALMeshSubdivision.h>
-#include <vtkXMLPolyDataReader.h>
-#include <vtkXMLPolyDataWriter.h>
+#include "vespaPolyDataIO.h"
 
-extern "C" 
+#include <vtkCGALMeshSubdivision.h>
+#include <vtkNew.h>
+
+extern "C"
 {
 
 static int CGALMeshSubdivisionFromString(const std::string& str)
@@ -33,19 +34,14 @@ int ModuleEntryPoint(int argc, char* argv[])
 {
   PARSE_ARGS;
 
-  vtkNew<vtkXMLPolyDataReader> polyReader;
-  polyReader->SetFileName(poly.c_str());
+  vtkSmartPointer<vtkAlgorithm> polyReader = vespa::CreatePolyDataReader(poly);
 
   vtkNew<vtkCGALMeshSubdivision> meshSubdivision;
   meshSubdivision->SetInputConnection(polyReader->GetOutputPort());
   meshSubdivision->SetSubdivisionType(CGALMeshSubdivisionFromString(subdivisionType));
   meshSubdivision->SetNumberOfIterations(numberOfIterations);
- 
-  vtkNew<vtkXMLPolyDataWriter> writer;
-  writer->SetFileName(output.c_str());
-  writer->SetInputConnection(meshSubdivision->GetOutputPort());
- 
-  return writer->Write() ? 0 : 1;
+
+  return vespa::WritePolyData(meshSubdivision->GetOutputPort(), output) ? 0 : 1;
 }
 
 }

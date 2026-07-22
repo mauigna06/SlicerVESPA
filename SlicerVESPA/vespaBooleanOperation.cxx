@@ -1,8 +1,9 @@
 #include "vespaBooleanOperationCLP.h"
 
+#include "vespaPolyDataIO.h"
+
 #include <vtkCGALBooleanOperation.h>
-#include <vtkXMLPolyDataReader.h>
-#include <vtkXMLPolyDataWriter.h>
+#include <vtkNew.h>
 
 static int CGALBooleanOperationFromString(const std::string& str)
 {
@@ -22,29 +23,22 @@ static int CGALBooleanOperationFromString(const std::string& str)
   return -1;
 }
 
-extern "C" 
+extern "C"
 {
 
 int ModuleEntryPoint(int argc, char* argv[])
 {
   PARSE_ARGS;
 
-  vtkNew<vtkXMLPolyDataReader> firstPolyReader;
-  firstPolyReader->SetFileName(firstPoly.c_str());
-
-  vtkNew<vtkXMLPolyDataReader> secondPolyReader;
-  secondPolyReader->SetFileName(secondPoly.c_str());
+  vtkSmartPointer<vtkAlgorithm> firstPolyReader = vespa::CreatePolyDataReader(firstPoly);
+  vtkSmartPointer<vtkAlgorithm> secondPolyReader = vespa::CreatePolyDataReader(secondPoly);
 
   vtkNew<vtkCGALBooleanOperation> boolFilter;
   boolFilter->SetOperationType(CGALBooleanOperationFromString(operation));
   boolFilter->SetInputConnection(firstPolyReader->GetOutputPort());
   boolFilter->SetSourceConnection(secondPolyReader->GetOutputPort());
- 
-  vtkNew<vtkXMLPolyDataWriter> writer;
-  writer->SetFileName(output.c_str());
-  writer->SetInputConnection(boolFilter->GetOutputPort());
- 
-  return writer->Write() ? 0 : 1;
+
+  return vespa::WritePolyData(boolFilter->GetOutputPort(), output) ? 0 : 1;
 }
 
 }

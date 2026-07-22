@@ -13,6 +13,12 @@ if(UNIX AND NOT APPLE)
   set(CMAKE_BUILD_WITH_INSTALL_RPATH "$ORIGIN")
 endif()
 
+# The CLI modules read surface meshes in several formats, each provided by a
+# distinct VTK IO module: legacy .vtk (IOLegacy), .obj/.stl/.byu (IOGeometry)
+# and .ply (IOPLY). ${VTK_LIBRARIES} does not necessarily pull these in, so they
+# are linked explicitly to guarantee their headers and symbols are available.
+set(vespaVTKIOLibraries VTK::IOGeometry VTK::IOLegacy VTK::IOPLY)
+
 # EXECUTABLE_ONLY is a GPL-compliance requirement, not just a packaging choice:
 # a shared-library CLI is loaded and run inside the host Slicer process, whereas
 # an executable CLI always runs as a separate process communicating through
@@ -20,36 +26,36 @@ endif()
 # CGAL/VESPA code out of the calling application's process.
 SEMMacroBuildCLI(
   NAME vespaBooleanOperation
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
   EXECUTABLE_ONLY
   )
 
 SEMMacroBuildCLI(
   NAME vespaAlphaWrapping
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
   EXECUTABLE_ONLY
   )
 
 SEMMacroBuildCLI(
   NAME vespaPatchFilling
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
   EXECUTABLE_ONLY
   )
 
 SEMMacroBuildCLI(
   NAME vespaIsotropicRemesher
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
   EXECUTABLE_ONLY
   )
 
 SEMMacroBuildCLI(
   NAME vespaMeshSubdivision
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
   EXECUTABLE_ONLY
   )
 
 SEMMacroBuildCLI(
   NAME vespaShapeSmoothing
-  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES} ${vespaVTKIOLibraries}
   EXECUTABLE_ONLY
   )

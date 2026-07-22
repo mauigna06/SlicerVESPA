@@ -14,7 +14,7 @@
     <label>Patch filling</label>
     <description>Input/output parameters</description>
 
-    <geometry type="model" fileExtensions=".vtp">
+    <geometry type="model" fileExtensions=".vtp,.vtk,.ply,.obj,.stl,.byu,.g">
       <channel>input</channel>
       <longflag>poly</longflag>
       <label>Model</label>
@@ -31,7 +31,7 @@
       <element>2</element>
     </integer-enumeration>
     
-    <geometry type="model" fileExtensions=".vtp">
+    <geometry type="model" fileExtensions=".vtp,.vtk">
       <channel>output</channel>
       <longflag>output</longflag>
       <label>Output</label>
