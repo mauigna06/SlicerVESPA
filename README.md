@@ -8,8 +8,12 @@ Library) and are wrapped as VTK filters by Kitware's
 
 ## Modules
 
-All modules take a surface model (`.vtp`) as input and write a processed surface
-model as output. They appear under the **VESPA** category in the module finder, and
+All modules take a surface model as input and write a processed surface model as
+output. Input meshes can be read from any of the common surface formats — `.vtp`,
+`.vtk`, `.ply`, `.obj`, `.stl`, `.byu` or `.g` — with the reader chosen from the
+file extension. The output is written as XML PolyData (`.vtp`), or as legacy VTK
+(`.vtk`) when the output path ends in `.vtk`. They appear under the **VESPA**
+category in the module finder, and
 can also be run from Python like any other CLI module. Each module wraps a CGAL
 algorithm — follow the documentation link for the algorithm details and parameters.
 
