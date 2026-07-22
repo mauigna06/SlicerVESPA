@@ -1,98 +1,67 @@
-cmake_minimum_required(VERSION 3.16.3...3.19.7 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.16.3...3.29 FATAL_ERROR)
 
 project(SlicerVESPA)
 
-# - Extension meta-information
-set(EXTENSION_HOMEPAGE "https://gitlab.kitware.com/vtk-cgal/slicer-vespa")
+#-----------------------------------------------------------------------------
+# Extension meta-information
+set(EXTENSION_HOMEPAGE "https://gitlab.kitware.com/vtk/meshing/SlicerVESPA#slicervespa")
 set(EXTENSION_CATEGORY "VESPA")
-set(EXTENSION_CONTRIBUTORS "Alexy Pellegrini (Kitware SAS)")
-set(EXTENSION_DESCRIPTION "VESPA CLI module for Slicer 🐝 Boolean operations, mesh filling and more, in Slicer!")
-set(EXTENSION_ICONURL "https://gitlab.kitware.com/vtk-cgal/slicer-vespa/-/raw/master/Data/logo.png")
-set(EXTENSION_SCREENSHOTURLS "https://gitlab.kitware.com/vtk-cgal/slicer-vespa/-/raw/master/Data/screenshot.png")
+set(EXTENSION_CONTRIBUTORS "Alexy Pellegrini (Kitware SAS), Mauro I. Dominguez, Jean-Christophe Fillion-Robin (Kitware Inc.)")
+set(EXTENSION_DESCRIPTION [=[SlicerVESPA provides a set of command-line (CLI) modules for surface-mesh processing, powered by CGAL (the Computational Geometry Algorithms Library) through Kitware's VESPA VTK filters. The modules cover alpha wrapping, boolean operations (union/intersection/difference), isotropic remeshing, mesh subdivision, hole/patch filling, and shape smoothing.
+
+Because CGAL is dual-licensed, the distributed CLI binaries link GPLv3 code and are therefore governed by the GPLv3 license; the extension's own source code is unaffected. For details, see the VESPA repository (https://gitlab.kitware.com/vtk/meshing/vespa) and the CGAL website (https://www.cgal.org/).]=])
+set(EXTENSION_ICONURL "https://gitlab.kitware.com/vtk/meshing/SlicerVESPA/-/raw/master/Data/logo.png")
+set(EXTENSION_SCREENSHOTURLS "https://gitlab.kitware.com/vtk/meshing/SlicerVESPA/-/raw/master/Data/screenshot.png")
 set(EXTENSION_DEPENDS "NA")
+set(EXTENSION_BUILD_SUBDIRECTORY inner-build)
 
 set(SUPERBUILD_TOPLEVEL_PROJECT inner)
 
-# - Extension dependencies
+#-----------------------------------------------------------------------------
+# Extension dependencies
 find_package(Slicer REQUIRED)
 include(${Slicer_USE_FILE})
-find_package(SlicerExecutionModel REQUIRED)
-include(${SlicerExecutionModel_USE_FILE})
+mark_as_superbuild(Slicer_DIR)
 
-# - SuperBuild setup
+find_package(Git REQUIRED)
+mark_as_superbuild(GIT_EXECUTABLE)
+
+#-----------------------------------------------------------------------------
+# SuperBuild setup
 option(${EXTENSION_NAME}_SUPERBUILD "Build ${EXTENSION_NAME} and the projects it depends on." ON)
 mark_as_advanced(${EXTENSION_NAME}_SUPERBUILD)
 if(${EXTENSION_NAME}_SUPERBUILD)
-    include("${CMAKE_CURRENT_SOURCE_DIR}/SuperBuild.cmake")
-    return()
+  include("${CMAKE_CURRENT_SOURCE_DIR}/SuperBuild.cmake")
+  return()
 endif()
-
-# - Extension modules
-# - Build VESPA in this project to build only required targets
-include(FetchContent)
-FetchContent_Declare(
-    VESPA
-    GIT_REPOSITORY https://gitlab.kitware.com/vtk-cgal/vespa.git
-    GIT_TAG master
-    SOURCE_DIR vespa-src
-)
-
-FetchContent_GetProperties(VESPA)
-if(NOT VESPA_POPULATED)
-  FetchContent_Populate(VESPA)
-endif()
-
-# EXCLUDE_FROM_ALL to prevent install tree to be installed
-add_subdirectory(${CMAKE_CURRENT_BINARY_DIR}/vespa-src ${CMAKE_CURRENT_BINARY_DIR}/vespa-build EXCLUDE_FROM_ALL)
-add_subdirectory(SlicerVESPA)
-
-# - Custom installation needed for relocatable packaging
-if(WIN32)
-    # We don't have any CMake friendly way to get this
-    # Assume the .lib and .dll are in the same folder (because we use a specific gmp distribution)
-    string(REPLACE ".lib" ".dll" gmp_dll ${GMP_LIBRARY_RELEASE})
-    string(REPLACE ".lib" ".dll" mpfr_dll ${MPFR_LIBRARIES})
-
-    install(FILES ${gmp_dll} ${mpfr_dll}
-        DESTINATION ${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}
-        COMPONENT RuntimeLibraries
-        )
-else()
-    install(FILES ${GMP_LIBRARY_RELEASE} ${MPFR_LIBRARIES}
-        DESTINATION ${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}
-        COMPONENT RuntimeLibraries
-    )
-
-    # generate symlink so VESPA SO can find our gmp and mpfr
-    get_filename_component(gmp_so_name ${GMP_LIBRARY_RELEASE} NAME)
-    get_filename_component(mpfr_so_name ${MPFR_LIBRARIES} NAME)
-
-    install(CODE "
-        execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ${gmp_so_name} libgmp.so.10
-                        WORKING_DIRECTORY \${CMAKE_INSTALL_PREFIX}/${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION})
-        message(STATUS \"Generating symlink: \${CMAKE_INSTALL_PREFIX}/${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}/libgmp.so.10\")
-        ")
-
-    install(CODE "
-        execute_process(COMMAND ${CMAKE_COMMAND} -E create_symlink ${mpfr_so_name} libmpfr.so.6
-                        WORKING_DIRECTORY \${CMAKE_INSTALL_PREFIX}/${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION})
-        message(STATUS \"Generating symlink: \${CMAKE_INSTALL_PREFIX}/${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}/libmpfr.so.6\")
-        ")
-endif()
-
-# Install vtkCGALAlgorithm.dll/so and vtkCGALPMP.dll/so
-install(FILES
-    $<TARGET_FILE:vtkCGALAlgorithm>
-    $<TARGET_FILE:vtkCGALPMP>
-    DESTINATION ${SlicerExecutionModel_DEFAULT_CLI_INSTALL_RUNTIME_DESTINATION}
-    COMPONENT RuntimeLibraries
-)
-
-set(EXTENSION_CPACK_INSTALL_CMAKE_PROJECTS)
-set(${EXTENSION_NAME}_CPACK_INSTALL_CMAKE_PROJECTS "${EXTENSION_CPACK_INSTALL_CMAKE_PROJECTS}" CACHE STRING "List of external projects to install" FORCE)
 
 #-----------------------------------------------------------------------------
-list(APPEND CPACK_INSTALL_CMAKE_PROJECTS "${CMAKE_BINARY_DIR};${EXTENSION_NAME};ALL;/")
-list(APPEND CPACK_INSTALL_CMAKE_PROJECTS "${${EXTENSION_NAME}_CPACK_INSTALL_CMAKE_PROJECTS}")
+# Inner build: the CLI modules link the (static) vespa libraries.
+#
+# vespa's exported targets reference CGAL::CGAL and CGAL::Eigen3_support, so
+# CGAL and Eigen3 must be found (and the Eigen3 support target created) first.
+#
+# GMP/MPFR are intentionally NOT used: CGAL is configured with
+# CGAL_DISABLE_GMP=ON and relies on Boost.Multiprecision for the exact number
+# types on every platform. This avoids shipping libgmp/libmpfr binaries that
+# could clash with versions loaded by other Slicer extensions or bundled Python
+# packages, and removes all platform-specific shared-library packaging (no
+# hardcoded .so/.dll/.dylib names and no SONAME symlinks are needed anymore).
+find_package(CGAL 6.0 REQUIRED)
+find_package(Eigen3 3.2.0 REQUIRED)
+include(CGAL_Eigen3_support)
+find_package(vespa REQUIRED)
+
+#-----------------------------------------------------------------------------
+# Extension modules
+add_subdirectory(SlicerVESPA)
+## NEXT_MODULE
+
+#-----------------------------------------------------------------------------
+# vespa is linked statically and CGAL is header-only, so the CLI executables
+# are self-contained: there are no third-party shared libraries to package.
+set(CPACK_INSTALL_CMAKE_PROJECTS "${CPACK_INSTALL_CMAKE_PROJECTS};${CMAKE_BINARY_DIR};${EXTENSION_NAME};ALL;/")
+
+#-----------------------------------------------------------------------------
 include(${Slicer_EXTENSION_GENERATE_CONFIG})
 include(${Slicer_EXTENSION_CPACK})

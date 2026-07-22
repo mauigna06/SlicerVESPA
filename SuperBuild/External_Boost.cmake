@@ -1,48 +1,44 @@
 set(proj Boost)
 
 # Set dependency list
-set(${proj}_DEPENDS
-    ""
-)
+set(${proj}_DEPENDENCIES "")
 
 # Include dependent projects if any
-ExternalProject_Include_Dependencies(${proj} PROJECT_VAR proj)
+ExternalProject_Include_Dependencies(${proj} PROJECT_VAR proj DEPENDS_VAR ${proj}_DEPENDENCIES)
 
-if(${SUPERBUILD_TOPLEVEL_PROJECT}_USE_SYSTEM_${proj})
-    message(FATAL_ERROR "Enabling ${SUPERBUILD_TOPLEVEL_PROJECT}_USE_SYSTEM_${proj} is not supported !")
+if(${CMAKE_PROJECT_NAME}_USE_SYSTEM_${proj})
+  unset(Boost_INCLUDE_DIR CACHE)
+  set(Boost_NO_BOOST_CMAKE OFF)
+  find_package(Boost 1.72 REQUIRED)
 endif()
 
-# Sanity checks
-if(DEFINED ${proj}_INCLUDE_DIR AND NOT EXISTS ${${proj}_INCLUDE_DIR})
-    message(FATAL_ERROR "${proj}_INCLUDE_DIR [${${proj}_INCLUDE_DIR}] variable is defined but corresponds to nonexistent directory")
-endif()
+if(NOT DEFINED Boost_INCLUDE_DIR AND NOT ${CMAKE_PROJECT_NAME}_USE_SYSTEM_${proj})
 
-if(NOT DEFINED ${proj}_INCLUDE_DIR AND NOT ${SUPERBUILD_TOPLEVEL_PROJECT}_USE_SYSTEM_${proj})
-    if(WIN32)
-        set(boost_url "https://boostorg.jfrog.io/artifactory/main/release/1.81.0/source/boost_1_81_0.zip")
-        set(boost_hash "6e689b266b27d4db57f648b1e5c905c8acd6716b46716a12f6fc73fc80af842e")
-    else()
-        set(boost_url "https://boostorg.jfrog.io/artifactory/main/release/1.81.0/source/boost_1_81_0.tar.gz")
-        set(boost_hash "205666dea9f6a7cfed87c7a6dfbeb52a2c1b9de55712c9c1a87735d7181452b6")
-    endif()
+  set(EP_SOURCE_DIR ${CMAKE_BINARY_DIR}/${proj})
 
-    ExternalProject_Add(${proj}
-        ${${proj}_EP_ARGS}
-        
-        URL ${boost_url}
-        URL_HASH SHA256=${boost_hash}
-        
-        SOURCE_DIR ${CMAKE_BINARY_DIR}/${proj}
-        CONFIGURE_COMMAND ""
-        BUILD_COMMAND ""
-        INSTALL_COMMAND ""
-        DEPENDS
-            ${${proj}_DEPENDS}
+  # Header-only usage: CGAL (with CGAL_DISABLE_GMP=ON) only needs the Boost
+  # headers (Boost.Multiprecision provides the exact number types), so the
+  # archive is extracted without configuring, building or installing anything.
+  ExternalProject_Add(${proj}
+    ${${proj}_EP_ARGS}
+    URL "https://archives.boost.io/release/1.86.0/source/boost_1_86_0.tar.bz2"
+    URL_HASH SHA256=1bed88e40401b2cb7a1f76d4bab499e352fa4d0c5f31c0dbae64e24d34d7513b
+    DOWNLOAD_DIR ${CMAKE_BINARY_DIR}
+    SOURCE_DIR ${EP_SOURCE_DIR}
+    CONFIGURE_COMMAND ""
+    BUILD_COMMAND ""
+    INSTALL_COMMAND ""
+    DEPENDS
+      ${${proj}_DEPENDENCIES}
     )
 
-    set(Boost_INCLUDE_DIR ${CMAKE_BINARY_DIR}/${proj})
+  set(Boost_INCLUDE_DIR ${EP_SOURCE_DIR})
+  # Force module-mode FindBoost so the header directory above is used even on
+  # machines that have a system-wide BoostConfig.cmake installed.
+  set(Boost_NO_BOOST_CMAKE ON)
+
 else()
-    ExternalProject_Add_Empty(${proj} DEPENDS ${${proj}_DEPENDS})
+  ExternalProject_Add_Empty(${proj} DEPENDS ${${proj}_DEPENDENCIES})
 endif()
 
-mark_as_superbuild(Boost_INCLUDE_DIR)
+mark_as_superbuild(VARS Boost_INCLUDE_DIR:PATH Boost_NO_BOOST_CMAKE:BOOL LABELS "FIND_PACKAGE")

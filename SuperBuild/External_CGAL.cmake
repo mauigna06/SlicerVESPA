@@ -1,42 +1,44 @@
 set(proj CGAL)
 
 # Set dependency list
-# Even if CGAL uses boost, eigen, gmp and mpfr in its code, we don't build CGAL since it is a header only library
-# The dependencies will be passed down to CGAL config module in our code
-set(${proj}_DEPENDS
-    ""
-)
+set(${proj}_DEPENDENCIES "")
 
 # Include dependent projects if any
-ExternalProject_Include_Dependencies(${proj} PROJECT_VAR proj)
+ExternalProject_Include_Dependencies(${proj} PROJECT_VAR proj DEPENDS_VAR ${proj}_DEPENDENCIES)
 
-if(${SUPERBUILD_TOPLEVEL_PROJECT}_USE_SYSTEM_${proj})
-    message(FATAL_ERROR "Enabling ${SUPERBUILD_TOPLEVEL_PROJECT}_USE_SYSTEM_${proj} is not supported !")
+if(${CMAKE_PROJECT_NAME}_USE_SYSTEM_${proj})
+  unset(CGAL_DIR CACHE)
+  find_package(CGAL 6.0 REQUIRED)
 endif()
 
-# Sanity checks
-if(DEFINED ${proj}_DIR AND NOT EXISTS ${${proj}_DIR})
-    message(FATAL_ERROR "${proj}_DIR [${${proj}_DIR}] variable is defined but corresponds to nonexistent directory")
-endif()
+if(NOT DEFINED CGAL_DIR AND NOT ${CMAKE_PROJECT_NAME}_USE_SYSTEM_${proj})
 
-if(NOT DEFINED ${proj}_DIR AND NOT ${SUPERBUILD_TOPLEVEL_PROJECT}_USE_SYSTEM_${proj})
-    ExternalProject_Add(${proj}
-        ${${proj}_EP_ARGS}
-        
-        GIT_REPOSITORY https://github.com/CGAL/cgal.git
-        GIT_TAG v5.5.1
+  set(EP_SOURCE_DIR ${CMAKE_BINARY_DIR}/${proj})
+  set(EP_BINARY_DIR ${CMAKE_BINARY_DIR}/${proj}-build)
+  set(EP_INSTALL_DIR ${CMAKE_BINARY_DIR}/${proj}-install)
 
-        SOURCE_DIR ${CMAKE_BINARY_DIR}/${proj}
-        CONFIGURE_COMMAND ""
-        BUILD_COMMAND ""
-        INSTALL_COMMAND ""
-        DEPENDS
-            ${${proj}_DEPENDS}
+  # CGAL is header-only since 5.x; this only installs headers and CMake config.
+  ExternalProject_Add(${proj}
+    ${${proj}_EP_ARGS}
+    URL "https://github.com/CGAL/cgal/releases/download/v6.0.1/CGAL-6.0.1.tar.xz"
+    URL_HASH SHA256=0acdfbf317c556630dd526f3253780f29b6ec9713ee92903e81b5c93c0f59b7f
+    DOWNLOAD_DIR ${CMAKE_BINARY_DIR}
+    SOURCE_DIR ${EP_SOURCE_DIR}
+    BINARY_DIR ${EP_BINARY_DIR}
+    INSTALL_DIR ${EP_INSTALL_DIR}
+    CMAKE_CACHE_ARGS
+      -DCMAKE_BUILD_TYPE:STRING=${CMAKE_BUILD_TYPE}
+      -DCMAKE_INSTALL_PREFIX:PATH=${EP_INSTALL_DIR}
+      # Do not require GMP/MPFR: Boost.Multiprecision is used instead.
+      -DCGAL_DISABLE_GMP:BOOL=ON
+    DEPENDS
+      ${${proj}_DEPENDENCIES}
     )
 
-    set(CGAL_DIR ${CMAKE_BINARY_DIR}/${proj})
+  set(CGAL_DIR ${EP_INSTALL_DIR}/lib/cmake/CGAL)
+
 else()
-    ExternalProject_Add_Empty(${proj} DEPENDS ${${proj}_DEPENDS})
+  ExternalProject_Add_Empty(${proj} DEPENDS ${${proj}_DEPENDENCIES})
 endif()
 
-mark_as_superbuild(CGAL_DIR)
+mark_as_superbuild(VARS CGAL_DIR:PATH LABELS "FIND_PACKAGE")
