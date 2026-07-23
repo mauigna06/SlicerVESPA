@@ -5,15 +5,22 @@ include(${SlicerExecutionModel_USE_FILE})
 # imported targets (CGAL::CGAL, vtkCGALAlgorithm, vtkCGALPMP, ...) are inherited
 # here, so they are not searched for again.
 
-# vespaBooleanOperation additionally repairs its inputs into closed 2-manifolds
-# before the CGAL corefinement, converting the mesh to a CGAL polygon soup and
-# back through vtkPolyData/vtkCellArray/vtkPoints (VTK::CommonDataModel).
+# vespaRepairMesh (and vespaBooleanOperation, which repairs its inputs before
+# the CGAL corefinement) rebuilds meshes into closed 2-manifolds by converting
+# the mesh to a CGAL polygon soup and back through
+# vtkPolyData/vtkCellArray/vtkPoints (VTK::CommonDataModel).
 #
 # CommonDataModel is not one of Slicer's requested VTK components, so re-run
 # find_package with Slicer's full component set plus CommonDataModel: this
 # rebuilds ${VTK_LIBRARIES} as that superset, adding the CommonDataModel target
 # to the list every CLI below links against.
 find_package(VTK COMPONENTS ${Slicer_VTK_COMPONENTS} CommonDataModel REQUIRED)
+
+SEMMacroBuildCLI(
+  NAME vespaRepairMesh
+  TARGET_LIBRARIES vtkCGALAlgorithm vtkCGALPMP CGAL::CGAL ${VTK_LIBRARIES}
+  EXECUTABLE_ONLY
+  )
 
 SEMMacroBuildCLI(
   NAME vespaBooleanOperation

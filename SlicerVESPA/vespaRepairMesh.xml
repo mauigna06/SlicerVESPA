@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<executable>
+
+  <category>VESPA</category>
+  <title>RepairMesh</title>
+  <description>Rebuilds a triangulated surface mesh into a valid, closed, outward-orientable 2-manifold using CGAL Polygon Mesh Processing polygon soup repair. Merges duplicate points, drops degenerate faces, triangulates, stitches borders, duplicates non-manifold vertices, and removes local self-intersections. Useful to prepare meshes for CGAL corefinement, e.g. before a boolean operation.</description>
+  <version>0.1</version>
+  <documentation-url>https://doc.cgal.org/latest/Polygon_mesh_processing/index.html</documentation-url>
+  <license>LGPL</license>
+  <contributor>Kitware SAS</contributor>
+  <acknowledgements>Kitware SAS</acknowledgements>
+
+  <parameters>
+    <label>Repair mesh</label>
+    <description>Input/output parameters</description>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>input</channel>
+      <longflag>inputMesh</longflag>
+      <label>Input mesh</label>
+      <description>Surface mesh to repair</description>
+    </geometry>
+
+    <geometry type="model" fileExtensions=".vtp">
+      <channel>output</channel>
+      <longflag>output</longflag>
+      <label>Output</label>
+      <description>Repaired output mesh</description>
+    </geometry>
+
+  </parameters>
+
+</executable>
