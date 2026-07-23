@@ -21,8 +21,16 @@ namespace
 // Repair the mesh into the closed, non-self-intersecting 2-manifold that CGAL
 // corefinement requires. The CGAL soup repair already merges duplicate points,
 // drops degenerate faces and triangulates, so no VTK pre-cleaning is needed.
-vtkSmartPointer<vtkPolyData> prepareInput(vtkPolyData* polyData, const std::string& label)
+// When `repair` is false the mesh is passed through unchanged, which only works
+// if it is already a valid manifold.
+vtkSmartPointer<vtkPolyData> prepareInput(vtkPolyData* polyData, const std::string& label,
+  bool repair)
 {
+  if (!repair)
+  {
+    return polyData;
+  }
+
   bool closed = false;
   vtkSmartPointer<vtkPolyData> repaired = vespa::repairWithCGAL(polyData, label, closed);
   if (!repaired)
@@ -89,9 +97,12 @@ int ModuleEntryPoint(int argc, char* argv[])
   }
 
   // CGAL corefinement requires closed, non-self-intersecting 2-manifolds, which
-  // real-world inputs rarely are; repair both operands before the boolean.
-  vtkSmartPointer<vtkPolyData> preparedFirst = prepareInput(firstMesh, "first operand");
-  vtkSmartPointer<vtkPolyData> preparedSecond = prepareInput(secondMesh, "second operand");
+  // real-world inputs rarely are; repair both operands before the boolean unless
+  // the caller disabled repair (inputs already valid).
+  vtkSmartPointer<vtkPolyData> preparedFirst =
+    prepareInput(firstMesh, "first operand", repairInputs);
+  vtkSmartPointer<vtkPolyData> preparedSecond =
+    prepareInput(secondMesh, "second operand", repairInputs);
   if (!preparedFirst || !preparedSecond)
   {
     return 1;

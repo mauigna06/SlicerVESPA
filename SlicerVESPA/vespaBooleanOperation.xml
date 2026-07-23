@@ -39,6 +39,13 @@
       <element>union</element>
     </string-enumeration>
 
+    <boolean>
+      <longflag>repairInputs</longflag>
+      <label>Repair inputs</label>
+      <description>Repair both operands into closed, non-self-intersecting 2-manifolds before the boolean operation. Disable only if the inputs are already valid manifolds, since CGAL corefinement fails on invalid inputs.</description>
+      <default>true</default>
+    </boolean>
+
     <geometry type="model" fileExtensions=".vtp">
       <channel>output</channel>
       <longflag>output</longflag>
