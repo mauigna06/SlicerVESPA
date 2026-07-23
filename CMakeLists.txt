@@ -35,7 +35,6 @@ if(${EXTENSION_NAME}_SUPERBUILD)
   return()
 endif()
 
-find_package(CGAL 6.0 REQUIRED)
 find_package(vespa REQUIRED)
 
 #-----------------------------------------------------------------------------
