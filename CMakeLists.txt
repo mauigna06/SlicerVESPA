@@ -36,8 +36,6 @@ if(${EXTENSION_NAME}_SUPERBUILD)
 endif()
 
 find_package(CGAL 6.0 REQUIRED)
-# vespa's config module pulls in Eigen3 and creates the CGAL::Eigen3_support
-# target that its exported vtkCGAL* targets require, via find_dependency.
 find_package(vespa REQUIRED)
 
 #-----------------------------------------------------------------------------
